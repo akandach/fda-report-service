@@ -1,0 +1,66 @@
+# Production environment configuration
+environment: production
+
+storage:
+  raw_data_path: /data/openfda/raw
+  parquet_path: /data/openfda/parquet
+  cache_path: /data/openfda/cache
+  partition_by:
+    - year
+    - month
+    - day
+  compression: zstd
+  row_group_size: 1000000
+
+processing:
+  batch_size: 50000
+  max_workers: 16
+  flatten_depth: 15
+  array_handling: explode
+  enable_deduplication: true
+  chunk_size_mb: 500
+
+duckdb:
+  memory_limit: 32GB
+  threads: 16
+  enable_object_cache: true
+  max_memory: 64GB
+  enable_profiling: false
+
+cache:
+  enabled: true
+  ttl_seconds: 7200
+  max_size_mb: 10240
+  eviction_policy: lru
+  materialized_views:
+    - adverse_events_summary
+    - drug_frequency_stats
+    - manufacturer_aggregates
+  refresh_interval_hours: 6
+
+monitoring:
+  log_level: INFO
+  log_format: json
+  log_file: /var/log/fda-engine/application.log
+  enable_metrics: true
+  metrics_port: 9090
+  enable_profiling: true
+
+retry:
+  max_retries: 5
+  retry_delay_seconds: 2
+  exponential_backoff: true
+  timeout_seconds: 600
+
+validation:
+  strict_mode: true
+  skip_invalid_records: false
+  max_error_rate: 0.01
+  required_fields:
+    - safetyreportid
+    - receivedate
+  schema_evolution: false
+
+enable_parallel_processing: true
+enable_checkpointing: true
+enable_compression: true

@@ -1,0 +1,17 @@
+duckdb:
+  memory_limit: 4GB
+  threads: 4
+environment: development
+processing:
+  array_handling: explode
+  batch_size: 10000
+  flatten_depth: 10
+  max_workers: 4
+storage:
+  cache_path: data/cache
+  compression: snappy
+  parquet_path: data/parquet
+  partition_by:
+  - year
+  - month
+  raw_data_path: data/raw

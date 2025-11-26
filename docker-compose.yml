@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  fda-engine:
+    build: .
+    container_name: fda-aggregation-engine
+    volumes:
+      - ./data:/data
+      - ./logs:/var/log/fda-engine
+      - ./config:/app/config
+    environment:
+      - FDA_ENGINE_ENVIRONMENT=production
+      - FDA_ENGINE_STORAGE__RAW_DATA_PATH=/data/raw
+      - FDA_ENGINE_STORAGE__PARQUET_PATH=/data/parquet
+      - FDA_ENGINE_STORAGE__CACHE_PATH=/data/cache
+      - FDA_ENGINE_DUCKDB__MEMORY_LIMIT=8GB
+      - FDA_ENGINE_DUCKDB__THREADS=8
+    ports:
+      - "9090:9090"  # Prometheus metrics
+    command: >
+      uv run fda-engine process /data/raw
+      --config /app/config/production.yaml
+      --table-name adverse_events
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    ports:
+      - "9091:9090"
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana-dashboards:/etc/grafana/provisioning/dashboards
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+
+volumes:
+  prometheus-data:
+  grafana-data:

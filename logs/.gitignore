@@ -1,0 +1,7 @@
+# Logs directory
+*.log
+*.log.*
+
+# Ignore all files in this directory except this .gitignore
+*
+!.gitignore

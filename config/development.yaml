@@ -1,0 +1,62 @@
+# Development environment configuration
+environment: development
+
+storage:
+  raw_data_path: data/raw
+  parquet_path: data/parquet
+  parquet_pattern: "**/*.parquet"  # Pattern to match parquet files for API queries (recursive for partitions)
+  cache_path: data/cache
+  partition_by: ["year_quarter"]  # Quarterly partitioning: Q1=Jan-Mar, Q2=Apr-Jun, Q3=Jul-Sep, Q4=Oct-Dec
+  # Alternative: ["year_month"] for monthly partitioning (120 partitions @ ~7.5MB each for 10 years)
+  # Quarterly: 40 partitions @ ~22MB each for 10 years (fewer partitions, easier management)
+  compression: snappy
+  row_group_size: 100000
+
+processing:
+  batch_size: 50000  # Increased from 10000 for better throughput
+  max_workers: 4
+  flatten_depth: 10
+  array_handling: explode  # explode, json_string, skip
+  enable_deduplication: true
+  chunk_size_mb: 100
+
+duckdb:
+  memory_limit: 4GB
+  threads: 4
+  enable_object_cache: true
+  max_memory: 8GB
+  enable_profiling: false
+
+cache:
+  enabled: true
+  ttl_seconds: 3600
+  max_size_mb: 1024
+  eviction_policy: lru
+  materialized_views: []
+  refresh_interval_hours: 24
+
+monitoring:
+  log_level: INFO
+  log_format: json  # json or console
+  log_file: logs/fda_engine.log
+  enable_metrics: true
+  metrics_port: 9090
+  enable_profiling: false
+
+retry:
+  max_retries: 3
+  retry_delay_seconds: 1
+  exponential_backoff: true
+  timeout_seconds: 300
+
+validation:
+  strict_mode: false
+  skip_invalid_records: true
+  max_error_rate: 0.05
+  required_fields: []
+  schema_evolution: true
+
+# Feature flags
+enable_parallel_processing: true
+enable_checkpointing: true
+enable_compression: true

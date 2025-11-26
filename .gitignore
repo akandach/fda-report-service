@@ -1,0 +1,53 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+venv/
+env/
+
+# Environment files (DO NOT commit with secrets)
+.env
+.env.local
+.env.*.local
+
+# Keep example files
+!.env.example
+!.env.development
+!.env.production
+
+# Data directories
+data/raw/*.json
+data/parquet/*.parquet
+data/cache/*
+*.db
+*.duckdb
+
+# Logs
+logs/*.log
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backup files
+*.bak
+*.backup
+
+# Temp files
+tmp/
+temp/
+*.tmp

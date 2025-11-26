@@ -1,0 +1,8 @@
+# Data directories - ignore actual data files but keep directory structure
+*.json
+*.parquet
+*.db
+*.duckdb
+
+# Keep .gitignore
+!.gitignore
